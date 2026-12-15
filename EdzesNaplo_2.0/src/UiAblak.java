@@ -7,6 +7,7 @@ public class UiAblak extends JFrame {
     private static final String KARTYA_LISTA = "LISTA";
     private static final String KARTYA_SZERKESZTES = "SZERKESZTES";
     private static final String KARTYA_STATISZTIKA = "STATISZTIKA";
+    private static final String KARTYA_TERKEP = "TERKEP";
 
     private final AdatbazisKezelo adatbazisKezelo = new AdatbazisKezelo();
     private final CardLayout kartyaElrendezes = new CardLayout();
@@ -45,11 +46,16 @@ public class UiAblak extends JFrame {
                 () -> kartyaMutatasa(KARTYA_MENU)
         );
 
+        EdzoteremTerkepPanel terkepPanel = new EdzoteremTerkepPanel(
+                () -> kartyaMutatasa(KARTYA_MENU)
+        );
+
         foPanel.add(nyitokepernyoPanel(), KARTYA_MENU);
         foPanel.add(adatfelvitelPanel, KARTYA_FELVITEL);
         foPanel.add(listazoPanel, KARTYA_LISTA);
         foPanel.add(modositoTorloPanel, KARTYA_SZERKESZTES);
         foPanel.add(statisztikaPanel, KARTYA_STATISZTIKA);
+        foPanel.add(terkepPanel, KARTYA_TERKEP);
 
         add(foPanel);
         kartyaMutatasa(KARTYA_MENU);
@@ -71,40 +77,54 @@ public class UiAblak extends JFrame {
 
         JLabel lblCim = new JLabel("Edzés Naplózó", SwingConstants.CENTER);
         lblCim.setFont(new Font("SansSerif", Font.BOLD, 28));
-        lblCim.setBounds(70, 45, 500, 40);
+        lblCim.setBounds(70, 35, 500, 40);
         panel.add(lblCim);
 
         JLabel lblAlcim = new JLabel("Válassz a modulok közül:", SwingConstants.CENTER);
         lblAlcim.setFont(new Font("SansSerif", Font.PLAIN, 15));
-        lblAlcim.setBounds(70, 88, 500, 25);
+        lblAlcim.setBounds(70, 76, 500, 25);
         panel.add(lblAlcim);
+
+        int y = 125;
+        int magassag = 44;
+        int koz = 54;
 
         JButton btnFelvitel = new JButton("Adatfelvitel");
         btnFelvitel.setFont(new Font("SansSerif", Font.BOLD, 15));
-        btnFelvitel.setBounds(170, 145, 300, 46);
+        btnFelvitel.setBounds(170, y, 300, magassag);
         btnFelvitel.addActionListener(e -> kartyaMutatasa(KARTYA_FELVITEL));
         panel.add(btnFelvitel);
 
+        y += koz;
         JButton btnListazo = new JButton("Listázó és szűrő");
         btnListazo.setFont(new Font("SansSerif", Font.BOLD, 15));
-        btnListazo.setBounds(170, 203, 300, 46);
+        btnListazo.setBounds(170, y, 300, magassag);
         btnListazo.addActionListener(e -> kartyaMutatasa(KARTYA_LISTA));
         panel.add(btnListazo);
 
+        y += koz;
         JButton btnModositoTorlo = new JButton("Módosító / Törlő");
         btnModositoTorlo.setFont(new Font("SansSerif", Font.BOLD, 15));
-        btnModositoTorlo.setBounds(170, 261, 300, 46);
+        btnModositoTorlo.setBounds(170, y, 300, magassag);
         btnModositoTorlo.addActionListener(e -> kartyaMutatasa(KARTYA_SZERKESZTES));
         panel.add(btnModositoTorlo);
 
+        y += koz;
         JButton btnStatisztika = new JButton("Statisztikák");
         btnStatisztika.setFont(new Font("SansSerif", Font.BOLD, 15));
-        btnStatisztika.setBounds(170, 319, 300, 46);
+        btnStatisztika.setBounds(170, y, 300, magassag);
         btnStatisztika.addActionListener(e -> kartyaMutatasa(KARTYA_STATISZTIKA));
         panel.add(btnStatisztika);
 
+        y += koz;
+        JButton btnTerkep = new JButton("Edzőterem kereső");
+        btnTerkep.setFont(new Font("SansSerif", Font.BOLD, 15));
+        btnTerkep.setBounds(170, y, 300, magassag);
+        btnTerkep.addActionListener(e -> kartyaMutatasa(KARTYA_TERKEP));
+        panel.add(btnTerkep);
+
         JButton btnKilepes = new JButton("Kilépés");
-        btnKilepes.setBounds(170, 415, 300, 38);
+        btnKilepes.setBounds(170, 445, 300, 38);
         btnKilepes.addActionListener(e -> System.exit(0));
         panel.add(btnKilepes);
 

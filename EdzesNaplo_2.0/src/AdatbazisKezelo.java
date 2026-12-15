@@ -3,7 +3,7 @@ import java.time.LocalDate;
 import java.util.*;
 
 public class AdatbazisKezelo {
-    private static final String URL = "jdbc:sqlite:edzesnaplo_v2.db";
+    private static final String URL = "jdbc:sqlite:data/edzesnaplo_v2.db";
 
     public AdatbazisKezelo() {
         tablaLetrehozasaHaKell();
