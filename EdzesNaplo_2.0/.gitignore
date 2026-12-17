@@ -3,7 +3,6 @@ out/
 !**/src/main/**/out/
 !**/src/test/**/out/
 .kotlin
-*.iml
 *.db-journal
 *.db-wal
 *.db-shm
