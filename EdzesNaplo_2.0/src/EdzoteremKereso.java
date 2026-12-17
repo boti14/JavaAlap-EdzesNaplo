@@ -13,8 +13,8 @@ import java.util.regex.Pattern;
 
 public class EdzoteremKereso {
     private static final String[] OVERPASS_URLS = {
-            "https://lz4.overpass-api.de/api/interpreter",
             "https://overpass.kumi.systems/api/interpreter",
+            "https://lz4.overpass-api.de/api/interpreter",
             "https://overpass-api.de/api/interpreter"
     };
     private static final String NOMINATIM_URL = "https://nominatim.openstreetmap.org/search";
@@ -94,7 +94,7 @@ public class EdzoteremKereso {
         double lon = kozepPont[1];
         System.out.println("[DEBUG] Település: " + tisztitottVaros + " -> lat=" + lat + ", lon=" + lon);
 
-        String query = "[out:json][timeout:15];("
+        String query = "[out:json][timeout:10];("
                 + "nwr[\"amenity\"=\"gym\"](around:" + sugarMeter + "," + formatCoord(lat) + "," + formatCoord(lon) + ");"
                 + "nwr[\"leisure\"=\"fitness_centre\"](around:" + sugarMeter + "," + formatCoord(lat) + "," + formatCoord(lon) + ");"
                 + "nwr[\"sport\"=\"fitness\"](around:" + sugarMeter + "," + formatCoord(lat) + "," + formatCoord(lon) + ");"
@@ -106,7 +106,7 @@ public class EdzoteremKereso {
             try {
                 HttpRequest request = HttpRequest.newBuilder()
                         .uri(URI.create(url))
-                        .timeout(Duration.ofSeconds(18))
+                        .timeout(Duration.ofSeconds(15))
                         .header("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8")
                         .header("User-Agent", "EdzesNaplozoSwingApp/1.0")
                         .POST(HttpRequest.BodyPublishers.ofString("data=" + encode(query)))
@@ -117,6 +117,9 @@ public class EdzoteremKereso {
                     String body = response.body();
                     System.out.println("[DEBUG] Overpass OK (" + url + "), hossz=" + body.length());
                     List<EdzoteremTalalat> talalatok = parseTalalatok(body);
+                    if (talalatok.isEmpty()) {
+                        System.out.println("[DEBUG] Üres válasz body: " + body);
+                    }
                     System.out.println("[DEBUG] Találatok száma: " + talalatok.size());
                     return talalatok;
                 }
@@ -161,16 +164,18 @@ public class EdzoteremKereso {
 
     private List<EdzoteremTalalat> parseTalalatok(String json) {
         List<EdzoteremTalalat> lista = new ArrayList<>();
-        Matcher matcher = Pattern.compile("\\{[^{}]*\"tags\"\\s*:\\s*\\{[^{}]*\\}[^{}]*\\}").matcher(json);
-
-        while (matcher.find()) {
-            String elem = matcher.group();
+        for (String elem : kinyerJsonObjektumokat(json)) {
+            if (!elem.contains("\"tags\"")) {
+                continue;
+            }
 
             Double lat = szamKinyerese(elem, "\"lat\"\\s*:\\s*([-+]?[0-9]+(?:\\.[0-9]+)?)");
             Double lon = szamKinyerese(elem, "\"lon\"\\s*:\\s*([-+]?[0-9]+(?:\\.[0-9]+)?)");
 
             if (lat == null || lon == null) {
-                Matcher centerMatcher = Pattern.compile("\"center\"\\s*:\\s*\\{\\s*\"lat\"\\s*:\\s*([-+]?[0-9]+(?:\\.[0-9]+)?)\\s*,\\s*\"lon\"\\s*:\\s*([-+]?[0-9]+(?:\\.[0-9]+)?)").matcher(elem);
+                Matcher centerMatcher = Pattern.compile(
+                        "\"center\"\\s*:\\s*\\{\\s*\"lat\"\\s*:\\s*([-+]?[0-9]+(?:\\.[0-9]+)?)\\s*,\\s*\"lon\"\\s*:\\s*([-+]?[0-9]+(?:\\.[0-9]+)?)"
+                ).matcher(elem);
                 if (centerMatcher.find()) {
                     lat = Double.parseDouble(centerMatcher.group(1));
                     lon = Double.parseDouble(centerMatcher.group(2));
@@ -190,6 +195,48 @@ public class EdzoteremKereso {
         }
 
         return lista;
+    }
+
+    private List<String> kinyerJsonObjektumokat(String json) {
+        List<String> objektumok = new ArrayList<>();
+        int melyseg = 0;
+        int start = -1;
+        boolean idezojelben = false;
+        boolean escape = false;
+
+        for (int i = 0; i < json.length(); i++) {
+            char c = json.charAt(i);
+
+            if (escape) {
+                escape = false;
+                continue;
+            }
+            if (c == '\\' && idezojelben) {
+                escape = true;
+                continue;
+            }
+            if (c == '"') {
+                idezojelben = !idezojelben;
+                continue;
+            }
+            if (idezojelben) {
+                continue;
+            }
+
+            if (c == '{') {
+                if (melyseg == 0) {
+                    start = i;
+                }
+                melyseg++;
+            } else if (c == '}') {
+                melyseg--;
+                if (melyseg == 0 && start != -1) {
+                    objektumok.add(json.substring(start, i + 1));
+                    start = -1;
+                }
+            }
+        }
+        return objektumok;
     }
 
     private Double szamKinyerese(String szoveg, String minta) {
